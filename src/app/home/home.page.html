@@ -1,20 +1,28 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>Panel de KPIs - HEXPOL</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <ion-item>
+    <ion-select label="Departamento" [(ngModel)]="departamento" placeholder="Seleccionar">
+      <ion-select-option value="seguridad">Seguridad</ion-select-option>
+      <ion-select-option value="calidad">Calidad</ion-select-option>
+      <ion-select-option value="entregas">Entregas</ion-select-option>
+      <ion-select-option value="produc">Productividad</ion-select-option>
+      <ion-select-option value="Inventario">Inventario</ion-select-option>
+      <ion-select-option value="Time">Tiempo disp</ion-select-option>
+  
+    
+    </ion-select>
+  </ion-item>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
-  </div>
+  <ion-item class="ion-margin-top">
+    <input type="file" (change)="onFileSelected($event)" accept="image/*">
+  </ion-item>
+
+  <ion-button expand="block" (click)="subirKPI()" class="ion-margin-top">
+    Actualizar Pantalla
+  </ion-button>
 </ion-content>
