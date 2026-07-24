@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizador de KPI en Tiempo Real</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: relative;
+        }
+        /* Transición de desvanecimiento fluida */
+        img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: fill;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+        }
+        .active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    
+    <img id="kpi-1" class="active" src="" alt="Cargando KPIs en tiempo real...">
+    <img id="kpi-2" src="" alt="">
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        // 1. Obtener el departamento de la URL (?area=tpm2)
+        const params = new URLSearchParams(window.location.search);
+        const areaPrevia = params.get("area") || "ventas";
+        
+        // ¡PROTECCIÓN MAYÚSCULAS!: Forzamos a que siempre busque TPM2.jpg, evitando el Error 404
+        const area = areaPrevia.toUpperCase();
+
+        const img1 = document.getElementById("kpi-1");
+        const img2 = document.getElementById("kpi-2");
+        let usandoPrimeraImg = true;
+
+        // Base de la URL usando el host dinámico (.158, .79, etc)
+        const URL_BASE_SERVIDOR = `http://${window.location.hostname}:3000`;
+
+        // 2. CONECTAR AL WEBSOCKET
+        const socket = io();
+
+        // 3. ESCUCHAR EL EVENTO EN TIEMPO REAL
+        socket.on("kpi_actualizado", (data) => {
+            // ¡PROTECCIÓN CRASH!: Forzamos la comparación en mayúsculas también aquí
+            if (data.dept && data.dept.toUpperCase() === area) {
+                console.log(`¡Actualización en tiempo real para ${area}!`);
+                
+                // data.url viene del backend; nos aseguramos de mapearla limpiamente
+                const urlCompleta = `${URL_BASE_SERVIDOR}${data.url}`;
+                ejecutarTransicionFluida(urlCompleta);
+            }
+        });
+
+        // 4. PRECARGA EN MEMORIA Y TRANSICIÓN FLUIDA (FADE-IN)
+        function ejecutarTransicionFluida(urlCompleta) {
+            const imgPrecarga = new Image();
+
+            imgPrecarga.onload = function () {
+                if (usandoPrimeraImg) {
+                    img2.src = urlCompleta;
+                    img2.classList.add("active");    // Muestra imagen 2
+                    img1.classList.remove("active"); // Oculta imagen 1
+                } else {
+                    img1.src = urlCompleta;
+                    img1.classList.add("active");    // Muestra imagen 1
+                    img2.classList.remove("active"); // Oculta imagen 2
+                }
+                usandoPrimeraImg = !usandoPrimeraImg;
+            };
+
+            // ¡PROTECCIÓN CRASH!: Si la imagen llega dañada o no existe, el navegador no se traba
+            imgPrecarga.onerror = function() {
+                console.error("No se pudo cargar la imagen desde la ruta: " + urlCompleta);
+            };
+
+            imgPrecarga.src = urlCompleta;
+        }
+
+        // 5. CARGA INICIAL AL ABRIR LA PANTALLA
+        function cargarImagenInicial() {
+            // Genera de forma exacta la ruta en mayúsculas: /images/TPM2.jpg
+            const urlInicial = `${URL_BASE_SERVIDOR}/images/${area}.jpg?t=` + Date.now();
+            ejecutarTransicionFluida(urlInicial);
+        }
+
+        // Lanzar la carga en cuanto se abre la página
+        cargarImagenInicial();
+
+        // RECARGA DE SEGURIDAD: Cada 1 hora refresca la app completa para limpiar la RAM de la TV
+        setInterval(() => {
+            window.location.reload();
+        }, 3600000);
+    </script>
+</body>
+</html>
